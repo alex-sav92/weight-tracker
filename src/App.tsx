@@ -12,9 +12,17 @@ import {
   saveMeasurements,
 } from "./utils/measurementStorage";
 import MeasurementChart from "./components/MeasurementChart";
+import type { WeeklyWeightEntry } from "./types/WeeklyWeightEntry";
+import {
+  loadWeeklyWeights,
+  saveWeeklyWeights,
+} from "./utils/weeklyWeightStorage";
+import WeeklyWeightLog from "./components/WeeklyWeightLog";
+
 function App() {
   const [entries, setEntries] = useState<WeightEntry[]>([]);
   const [measurements, setMeasurements] = useState<MeasurementEntry[]>(loadMeasurements);
+  const [weeklyWeights, setWeeklyWeights] = useState<WeeklyWeightEntry[]>(loadWeeklyWeights);
 
   useEffect(() => {
     setEntries(loadWeights());
@@ -27,6 +35,10 @@ function App() {
   useEffect(() => {
     saveMeasurements(measurements);
 }, [measurements]);
+
+  useEffect(() => {
+  saveWeeklyWeights(weeklyWeights);
+}, [weeklyWeights]);
 
   function addEntry(entry: WeightEntry) {
     setEntries([...entries, entry]);
@@ -44,6 +56,18 @@ function App() {
       current.filter((entry) => entry.id !== id)
     );
   };
+
+  const handleAddWeeklyWeight = (entry: WeeklyWeightEntry) => {
+  setWeeklyWeights((current) => {
+    const existing = current.filter(
+      (item) => item.date !== entry.date
+    );
+
+    return [...existing, entry].sort(
+      (a, b) => a.date.localeCompare(b.date)
+    );
+  });
+};
 
   const exportData = () => {
 
@@ -123,13 +147,13 @@ function App() {
 };
   return (
   <div className="min-h-screen bg-gray-100 p-4">
-    <div className="max-w-full md:max-w-3xl lg:max-w-6xl mx-auto">
+    <div className="w-full max-w-none mx-auto">
       <h1 className="text-3xl font-bold text-center text-blue-600 mb-8">
         ⚖️ Weight Tracker
       </h1>
 
       {/* Weight section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Weight chart */}
         <div className="lg:col-span-2 bg-white shadow-md rounded-lg p-4 md:p-6">
           <h2 className="text-lg font-semibold mb-4">Progress</h2>
@@ -171,6 +195,12 @@ function App() {
               onDelete={deleteEntry}
             />
           </div>
+        </div>
+        <div className="space-y-6">
+          <WeeklyWeightLog
+            entries={weeklyWeights}
+            onAdd={handleAddWeeklyWeight}
+          />
         </div>
       </div>
 
